@@ -1316,6 +1316,9 @@ fn get_api_server_(api: String, custom: String) -> String {
             return format!("http://{}", s);
         }
     }
+    if get_app_name() == "AkiDesk" {
+        return "https://rustdesk.mrkwcode.xyz".to_owned();
+    }
     "https://admin.rustdesk.com".to_owned()
 }
 
