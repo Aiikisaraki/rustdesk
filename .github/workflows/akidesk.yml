@@ -130,6 +130,8 @@ jobs:
         with:
           version: ${{ env.LLVM_VERSION }}
 
+      - name: Install unzip for Flutter SDK
+        run: choco install unzip -y --no-progress
       - name: Install flutter
         id: flutter
         # arm64 builds with FLUTTER_WINDOWS_ARM_VERSION (>=3.44); x64 stays on FLUTTER_VERSION.
@@ -354,3 +356,4 @@ jobs:
           name: AkiDesk-Windows-x64
           path: SignOutput/*.exe
           if-no-files-found: error
+
