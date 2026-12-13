@@ -1,0 +1,44 @@
+name: Repackage AkiDesk MSI
+on:
+  workflow_dispatch:
+  push:
+    branches: [akidesk-msi-fix]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  msi:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: x86_64, platform: x64, runner: windows-2022}
+          - {arch: aarch64, platform: ARM64, runner: windows-11-arm}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49072050231
+          name: rustdesk-unsigned-windows-${{ matrix.arch }}
+          path: akidesk-msi
+      - name: Add MSBuild
+        uses: microsoft/setup-msbuild@v2
+      - name: Package AkiDesk
+        run: |
+          Rename-Item ./akidesk-msi/rustdesk.exe AkiDesk.exe
+          Push-Location res/msi
+          python preprocess.py --arp --app-name AkiDesk -d ../../akidesk-msi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          nuget restore msi.sln
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          msbuild msi.sln -p:Configuration=Release -p:Platform=${{ matrix.platform }} /p:TargetVersion=Windows10
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $msi = Get-ChildItem ./Package/bin/*/Release/en-us/Package.msi | Select-Object -First 1
+          Copy-Item $msi.FullName "../../AkiDesk-1.5.5-${{ matrix.arch }}.msi"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: AkiDesk-MSI-${{ matrix.arch }}
+          path: AkiDesk-*.msi
+          if-no-files-found: error
