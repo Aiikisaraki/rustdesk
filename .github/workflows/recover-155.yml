@@ -125,7 +125,7 @@ jobs:
             make libssl-dev libsodium-dev qemu-user-static
           # linux-libc-dev (amd64) is named so apt upgrades the runner's copy to the riscv64
           # version when new kernel headers came out after the runner image was built.
-          sudo apt-get install -y --allow-downgrades --no-install-recommends libgcc-s1:amd64 libgcc-s1:riscv64 libstdc++6:amd64 libstdc++6:riscv64 linux-libc-dev \
+          sudo apt-get install -y --allow-downgrades --no-install-recommends gcc-14-base:amd64 gcc-14-base:riscv64 libgcc-s1:amd64 libgcc-s1:riscv64 libstdc++6:amd64 libstdc++6:riscv64 linux-libc-dev \
             libc6-dev:riscv64 libgtk-3-dev:riscv64 libxcb-randr0-dev:riscv64 \
             libxcb-shape0-dev:riscv64 libxcb-xfixes0-dev:riscv64 libxdo-dev:riscv64 \
             libxfixes-dev:riscv64 libasound2-dev:riscv64 libpulse-dev:riscv64 libva-dev:riscv64 \
@@ -364,7 +364,7 @@ jobs:
           - {
               arch: armv7,
               target: armv7-unknown-linux-gnueabihf,
-              on: ubuntu-22.04-arm,
+              on: ubuntu-22.04,
               distro: ubuntu18.04-rustdesk,
               deb_arch: armhf,
               sciter_arch: arm32,
@@ -422,7 +422,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y qemu-user-static binfmt-support
-          sudo update-binfmts --enable qemu-arm
+          sudo update-binfmts --import qemu-arm || true
+          if ! test -e /proc/sys/fs/binfmt_misc/qemu-arm; then
+            printf "%s" ":qemu-arm:M::\x7fELF\x01\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\x28\x00:\xff\xff\xff\xff\xff\xff\xff\x00\xff\xff\xff\xff\xff\xff\xff\xff\xfe\xff\xff\xff:/usr/bin/qemu-arm-static:F" | sudo tee /proc/sys/fs/binfmt_misc/register
+          fi
           cat /proc/sys/fs/binfmt_misc/qemu-arm
       - uses: rustdesk-org/run-on-arch-action@d3fcfbb632b84cf7f6bc772bfaaa2c2f4f8789a8 # no release tag; commit 2026-05-26
         name: Build rustdesk sciter binary for ${{ matrix.job.arch }}
