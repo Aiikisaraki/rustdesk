@@ -2,7 +2,7 @@ name: Repackage AkiDesk MSI
 on:
   workflow_dispatch:
   push:
-    branches: [akidesk-msi-fix]
+    branches: [akidesk-msi-api-155]
 permissions:
   contents: read
   actions: read
@@ -13,16 +13,16 @@ jobs:
       matrix:
         include:
           - {arch: x86_64, platform: x64, runner: windows-2022}
-          - {arch: aarch64, platform: ARM64, runner: windows-11-arm}
+
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
-        with:
-          github-token: ${{ github.token }}
-          run-id: 49072050231
-          name: rustdesk-unsigned-windows-${{ matrix.arch }}
-          path: akidesk-msi
+      - name: Verify and unpack the corrected Windows executable
+        run: |
+          Invoke-WebRequest https://github.com/Aiikisaraki/rustdesk/releases/download/1.5.5/AkiDesk-1.5.5-x86_64.exe -OutFile corrected.exe
+          if ((Get-FileHash corrected.exe).Hash -ne 'B716C8C0EA98F1D5FA49720A3EBD121028600F9E64D48AEBABE1F64F63842D8') { throw 'Unexpected EXE hash' }
+          node .github/workflows/unpack-akidesk.cjs corrected.exe akidesk-msi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Add MSBuild
         uses: microsoft/setup-msbuild@v2
       - name: Package AkiDesk
@@ -42,3 +42,4 @@ jobs:
           name: AkiDesk-MSI-${{ matrix.arch }}
           path: AkiDesk-*.msi
           if-no-files-found: error
+
