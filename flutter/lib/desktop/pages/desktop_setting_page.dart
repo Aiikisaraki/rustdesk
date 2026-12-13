@@ -601,14 +601,14 @@ class _GeneralState extends State<_General> {
             ),
           ),
       ],
-      if (!isWeb && !bind.isCustomClient())
+      if (!isWeb)
         _OptionCheckBox(
           context,
           'Check for software update on startup',
           kOptionEnableCheckUpdate,
           isServer: false,
         ),
-      if (showAutoUpdate)
+      if (showAutoUpdate && !bind.isCustomClient())
         _OptionCheckBox(
           context,
           'Auto update',
@@ -2641,10 +2641,13 @@ class _AboutState extends State<_About> {
       final scrollController = ScrollController();
       return SingleChildScrollView(
         controller: scrollController,
-        child: _Card(title: translate('About RustDesk'), children: [
+        child: _Card(title: translate('About RustDesk').replaceAll('RustDesk', 'AkiDesk'), children: [
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              loadIcon(72),
+              const Text('AkiDesk · Aiikisaraki'),
+              const Text('Based on RustDesk · AGPL-3.0'),
               const SizedBox(
                 height: 8.0,
               ),
@@ -2671,7 +2674,7 @@ class _AboutState extends State<_About> {
                   ).marginSymmetric(vertical: 4.0)),
               InkWell(
                   onTap: () {
-                    launchUrlString('https://rustdesk.com');
+                    launchUrlString('https://github.com/Aiikisaraki/rustdesk');
                   },
                   child: Text(
                     translate('Website'),
