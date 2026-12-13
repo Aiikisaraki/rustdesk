@@ -1,3 +1,10 @@
+name: AkiDesk release recovery
+on:
+  push:
+    branches: [release-recovery-155]
+permissions:
+  contents: write
+  actions: read
 # NOTE: F-Droid builder script 'flutter/build_fdroid.sh' reads environment
 # variables from this workflow!
 #
