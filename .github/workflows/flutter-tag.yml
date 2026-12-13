@@ -3,7 +3,6 @@ name: Flutter Tag Build
 on:
   workflow_dispatch:
   push:
-    branches: [akidesk-stage-155]
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+'
       - '[0-9]+.[0-9]+.[0-9]+'
@@ -18,6 +17,5 @@ jobs:
     secrets: inherit
     with:
       upload-artifact: true
-      upload-tag: ${{ github.ref_name == 'akidesk-stage-155' && '1.5.5-1' || github.ref_name }}
+      upload-tag: ${{ github.ref_name }}
       publish-update-metadata: ${{ github.repository == 'rustdesk/rustdesk' }}
-

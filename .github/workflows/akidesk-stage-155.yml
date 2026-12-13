@@ -1,0 +1,16 @@
+name: AkiDesk 1.5.5 corrected packages
+on:
+  push:
+    branches: [akidesk-stage-155]
+permissions:
+  contents: write
+jobs:
+  run-flutter-tag-build:
+    uses: ./.github/workflows/flutter-build.yml
+    secrets: inherit
+    with:
+      upload-artifact: true
+      upload-tag: ${{ github.ref_name == 'akidesk-stage-155' && '1.5.5-1' || github.ref_name }}
+      publish-update-metadata: ${{ github.repository == 'rustdesk/rustdesk' }}
+
+
